@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="3DstarChart.Tests/3DstarChart.Tests.csproj" />
   <Project Path="3DstarChart/3DstarChart.csproj" />
 </Solution>

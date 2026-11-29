@@ -36,7 +36,7 @@ namespace _3DstarMap
         /// <summary>
         /// IDs of any companion stars, null array if none exist. This is used to represent binary or multiple star systems.
         /// </summary>
-        public int[] CompanionStars { get; set; } = Array.Empty<int>();
+        public int[]? CompanionStars { get; set; } = Array.Empty<int>();
 
         /// <summary>
         /// Constructor to generate blank star.

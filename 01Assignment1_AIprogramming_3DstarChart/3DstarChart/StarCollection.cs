@@ -73,10 +73,10 @@ namespace _3DstarMap
             // The header row is skipped automatically because its id is not an integer.
             foreach (string line in File.ReadLines(filePath))
             {
-                Star star = ParseStar(line.Split(','));
+                Star? star = ParseStar(line.Split(','));
                 if (star == null) continue;
 
-                if (!_systemLookup.TryGetValue(star.PrimaryComponent, out List<int> members))
+                if (!_systemLookup.TryGetValue(star.PrimaryComponent, out List<int>? members))
                 {
                     members = new List<int>();
                     _systemLookup[star.PrimaryComponent] = members;
@@ -97,7 +97,7 @@ namespace _3DstarMap
         /// <summary>
         /// Converts one CSV row into a Star, or returns null if the row is a header or malformed.
         /// </summary>
-        private Star ParseStar(string[] values)
+        private Star? ParseStar(string[] values)
         {
             if (values.Length < ExpectedColumns || !int.TryParse(values[0], out int id))
             {
@@ -199,7 +199,7 @@ namespace _3DstarMap
         /// </summary>
         /// <param name="star">star.cs</param>
         /// <returns>int array of companion star ids</returns>
-        public int[] GetSystemStarIds(Star star)
+        public int[]? GetSystemStarIds(Star? star)
         {
             // 1. If the input star is null, return null immediately
             if (star == null)
@@ -208,7 +208,7 @@ namespace _3DstarMap
             }
 
             // 2. Check if our high-speed dictionary contains this system's PrimaryComponent
-            if (_systemLookup.TryGetValue(star.PrimaryComponent, out List<int> allSystemIds))
+            if (_systemLookup.TryGetValue(star.PrimaryComponent, out List<int>? allSystemIds))
             {
                 // 3. If the system only has 1 star, it's a single star. 
                 // Per your requirement, we return null because there are "none" (no companions).

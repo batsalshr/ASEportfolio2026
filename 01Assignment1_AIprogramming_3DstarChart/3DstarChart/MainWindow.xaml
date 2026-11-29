@@ -4,39 +4,32 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:_3DstarChart"
-        xmlns:helix="clr-namespace:HelixToolkit.Wpf;assembly=HelixToolkit.Wpf" 
+        xmlns:helix="clr-namespace:HelixToolkit.Wpf;assembly=HelixToolkit.Wpf"
         mc:Ignorable="d"
         Title="Star Chart" Height="1024" Width="1280" Background="Black">
     <Grid>
-        <helix:HelixViewport3D Name="MainViewport" ZoomExtentsWhenLoaded="False" ShowCoordinateSystem="True">
+        <!-- Local LLM output, fixed: helix: prefix, lights inside a ModelVisual3D, PerspectiveCamera. -->
+        <helix:HelixViewport3D x:Name="MainViewport" Background="Black" ZoomExtentsWhenLoaded="False" ShowCoordinateSystem="True">
             <helix:HelixViewport3D.Camera>
-                <PerspectiveCamera Position="0, 0, 40" LookDirection="0, 0, -1" UpDirection="0, 1, 0"/>
+                <PerspectiveCamera Position="0,0,30" LookDirection="0,0,-30" UpDirection="0,1,0"/>
             </helix:HelixViewport3D.Camera>
-
             <ModelVisual3D>
                 <ModelVisual3D.Content>
-                    <AmbientLight Color="White" />
-                </ModelVisual3D.Content>
-            </ModelVisual3D>
-
-            <ModelVisual3D>
-                <ModelVisual3D.Content>
-                    <Model3DGroup x:Name="LocalSystemGroup">
-                        <Model3DGroup.Transform>
-                            <Transform3DGroup>
-                                <ScaleTransform3D x:Name="SystemScaleTransform" ScaleX="1" ScaleY="1" ScaleZ="1" />
-                                <RotateTransform3D x:Name="SystemRotationTransform">
-                                    <RotateTransform3D.Rotation>
-                                        <QuaternionRotation3D x:Name="SystemQuaternionRotation" Quaternion="0,0,0,1"/>
-                                    </RotateTransform3D.Rotation>
-                                </RotateTransform3D>
-                                <TranslateTransform3D x:Name="SystemPositionTransform" OffsetX="0" OffsetY="0" OffsetZ="0"/>
-                            </Transform3DGroup>
-                        </Model3DGroup.Transform>
+                    <Model3DGroup>
+                        <AmbientLight Color="White"/>
                     </Model3DGroup>
                 </ModelVisual3D.Content>
             </ModelVisual3D>
-
         </helix:HelixViewport3D>
+
+        <!-- Display options -->
+        <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12">
+            <CheckBox x:Name="ShowNamesCheckBox" Content="Show names" IsChecked="True" Foreground="Cyan"
+                      Checked="Options_Changed" Unchecked="Options_Changed"/>
+            <CheckBox x:Name="HideCatalogueCheckBox" Content="Hide catalogue-numbered stars" IsChecked="False" Foreground="Cyan" Margin="0,4,0,0"
+                      Checked="Options_Changed" Unchecked="Options_Changed"/>
+            <TextBlock Foreground="DarkCyan" Margin="0,8,0,0" FontSize="11"
+                       Text="W/S zoom  A/D pan  Q/E down/up&#10;Arrows look  Shift = faster  Home = reset"/>
+        </StackPanel>
     </Grid>
 </Window>
