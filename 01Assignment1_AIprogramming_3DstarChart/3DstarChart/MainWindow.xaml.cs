@@ -16,6 +16,7 @@ namespace _3DstarChart
 
         private readonly StarCollection starChart;
         private readonly StarChartRenderer renderer;
+        private readonly ConstellationRenderer constellations;
         private readonly CameraController cameraController;
         private readonly DustRenderer dustRenderer;
         private readonly PerspectiveCamera camera;
@@ -32,6 +33,9 @@ namespace _3DstarChart
 
             renderer = new StarChartRenderer(MainViewport, starChart.GetStars());
             renderer.Refresh();
+
+            // Constellation figures are built once from the star data; the check box only shows or hides them.
+            constellations = new ConstellationRenderer(MainViewport, ConstellationLines.Build(starChart.GetStars()));
 
             camera = (PerspectiveCamera)MainViewport.Camera!;
             cameraController = new CameraController(camera);
@@ -51,6 +55,14 @@ namespace _3DstarChart
                 dustRenderer.Stop();
                 renderer.Stop();
             };
+        }
+
+        private void Constellations_Changed(object sender, RoutedEventArgs e)
+        {
+            // The check box raises events while the window is still being built.
+            if (constellations == null) return;
+
+            constellations.Visible = ConstellationCheckBox.IsChecked == true;
         }
 
         private void Options_Changed(object sender, RoutedEventArgs e)
