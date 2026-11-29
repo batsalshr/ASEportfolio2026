@@ -1,35 +1,55 @@
-﻿    using System.Collections.Generic;
-    using System.Linq;
+﻿using _3DstarMap;
+using System.Globalization;
 
-    namespace _3DstarChart
+namespace _3DstarChart
+{
+    /// <summary>
+    /// A star seen from another star: how far away it is and which way to fly to reach it.
+    /// </summary>
+    public class LocalStar
     {
-        public class LocalStar
-        {
-            public Star Star { get; set; }
-            public double DistanceLightYears { get; set; }
-            public double Bearing { get; set; }
-            public double Path { get; set; }
+        public required Star Star { get; init; }
 
-            public string DisplayText => $"{Star.Name}  {DistanceLightYears:F1} ly  BRG {Bearing:F1}  PTH {Path:F1}";
-        }
+        /// <summary>Straight-line distance in light years.</summary>
+        public double DistanceLightYears { get; init; }
 
-        public static class LocalStarFinder
+        /// <summary>Bearing in degrees (0 to 360) in the x-y plane.</summary>
+        public double Bearing { get; init; }
+
+        /// <summary>Path angle in degrees (-90 to +90) above or below the x-y plane.</summary>
+        public double Path { get; init; }
+
+        /// <summary>Text for a list row, for example "Sirius  8.6 ly  BRG 120.5  PTH -30.2".</summary>
+        public string DisplayText =>
+            string.Create(CultureInfo.InvariantCulture,
+                $"{Star.Name}  {DistanceLightYears:F1} ly  BRG {Bearing:F1}  PTH {Path:F1}");
+    }
+
+    /// <summary>
+    /// Finds the stars nearest to a given star.
+    /// </summary>
+    public static class LocalStarFinder
+    {
+        /// <summary>
+        /// Returns the <paramref name="count"/> stars nearest to <paramref name="from"/>, closest first.
+        /// The star itself is left out.
+        /// </summary>
+        public static List<LocalStar> GetNearest(List<Star> stars, Star from, int count)
         {
-            public static List<LocalStar> GetNearest(List<Star> stars, Star from, int count)
-            {
-                return stars
-                    .Where(s => s.Id != from.Id)
-                    .Select(s => new LocalStar
-                    {
-                        Star = s,
-                        DistanceLightYears = StarNavigator.DistanceInLightYears(from, s),
-                        Bearing = StarNavigator.BearingDegrees(from, s),
-                        Path = StarNavigator.PathDegrees(from, s)
-                    })
-                    .OrderBy(ls => ls.DistanceLightYears)
-                    .Take(count)
-                    .ToList();
-            }
+            if (count <= 0) return new List<LocalStar>();
+
+            return stars
+                .Where(s => s.Id != from.Id)
+                .Select(s => new LocalStar
+                {
+                    Star = s,
+                    DistanceLightYears = StarNavigator.DistanceInLightYears(from, s),
+                    Bearing = StarNavigator.BearingDegrees(from, s),
+                    Path = StarNavigator.PathDegrees(from, s)
+                })
+                .OrderBy(ls => ls.DistanceLightYears)
+                .Take(count)
+                .ToList();
         }
     }
-    
+}
