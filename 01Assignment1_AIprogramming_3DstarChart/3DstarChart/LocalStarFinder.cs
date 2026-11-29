@@ -23,6 +23,12 @@ namespace _3DstarChart
         public string DisplayText =>
             string.Create(CultureInfo.InvariantCulture,
                 $"{Star.Name}  {DistanceLightYears:F1} ly  BRG {Bearing:F1}  PTH {Path:F1}");
+
+        /// <summary>Distance for a card, for example "1.92 ly".</summary>
+        public string DistanceText => string.Create(CultureInfo.InvariantCulture, $"{DistanceLightYears:F2} ly");
+
+        /// <summary>Direction for a card, for example "BRG: 296° | PTH: -81°".</summary>
+        public string DirectionText => $"BRG: {StarNavigator.FormatBearing(Bearing)}° | PTH: {StarNavigator.FormatPath(Path)}°";
     }
 
     /// <summary>
