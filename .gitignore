@@ -429,3 +429,7 @@ FodyWeavers.xsd
 *.msp
 01Assignment1_AIprogramming_3DstarChart/What-I-Did.md
 01Assignment1_AIprogramming_3DstarChart/AI_programming_log.md
+
+# DocFX generated output
+/api/
+/docs/
