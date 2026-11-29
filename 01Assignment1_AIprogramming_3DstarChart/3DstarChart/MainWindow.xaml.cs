@@ -2,6 +2,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 
@@ -10,15 +11,18 @@ namespace _3DstarChart
     public partial class MainWindow : Window
     {
         private const double FlightSeconds = 4.0;
+        private const int ClosestCount = 5;
+        private const int DeepRangeCount = 5;
 
         private readonly StarCollection starChart;
         private readonly StarChartRenderer renderer;
         private readonly CameraController cameraController;
-
         private readonly DustRenderer dustRenderer;
+        private readonly PerspectiveCamera camera;
 
         private Star currentStar;
         private bool isFlying = false;
+        private Vector3D lastShownLook;
 
         public MainWindow()
         {
@@ -29,16 +33,24 @@ namespace _3DstarChart
             renderer = new StarChartRenderer(MainViewport, starChart.GetStars());
             renderer.Refresh();
 
-            cameraController = new CameraController((PerspectiveCamera)MainViewport.Camera!);
+            camera = (PerspectiveCamera)MainViewport.Camera!;
+            cameraController = new CameraController(camera);
             KeyDown += MainWindow_KeyDown;
 
             // Dust specks around the camera: 1000 specks in a 20 parsec cube.
             dustRenderer = new DustRenderer(MainViewport, new DustField(1000, 20, new Random()));
-            Closed += (sender, e) => dustRenderer.Stop();
 
             // We start at Sol (id 0), the first star in the file.
             currentStar = starChart.GetStars().First(s => s.Id == 0);
-            RefreshLocalStars();
+            RefreshInformation();
+
+            CompositionTarget.Rendering += UpdateViewDirection;
+            Closed += (sender, e) =>
+            {
+                CompositionTarget.Rendering -= UpdateViewDirection;
+                dustRenderer.Stop();
+                renderer.Stop();
+            };
         }
 
         private void Options_Changed(object sender, RoutedEventArgs e)
@@ -62,33 +74,45 @@ namespace _3DstarChart
             }
         }
 
-        /// <summary>Number of stars to list: 5 or 10, from the combo box.</summary>
-        private int LocalStarCount => LocalCountComboBox.SelectedIndex == 1 ? 10 : 5;
-
-        /// <summary>Rebuilds the "local stars" list for the star we are currently at.</summary>
-        private void RefreshLocalStars()
+        /// <summary>
+        /// Fills the information panel for the star we are at: its details and the closest and next closest stars.
+        /// </summary>
+        private void RefreshInformation()
         {
-            CurrentStarText.Text = currentStar.Name;
-            LocalStarsList.ItemsSource = LocalStarFinder.GetNearest(starChart.GetStars(), currentStar, LocalStarCount);
+            Star star = currentStar;
+            CurrentStarText.Text = star.Name.ToUpperInvariant();
+            ClassText.Text = $"CLASS: {star.SpectralType}";
+            ConstellationText.Text = $"CONSTELLATION: {star.Constellation.ToUpperInvariant()}";
+            CoordsText.Text = FormattableString.Invariant($"X:{star.X:F2} Y:{star.Y:F2} Z:{star.Z:F2}");
+            CatalogText.Text = $"CATALOG ID: {star.Id}";
+
+            List<LocalStar> nearest = LocalStarFinder.GetNearest(starChart.GetStars(), star, ClosestCount + DeepRangeCount);
+            ClosestList.ItemsSource = nearest.Take(ClosestCount).ToList();
+            DeepRangeList.ItemsSource = nearest.Skip(ClosestCount).ToList();
         }
 
-        private void LocalCount_Changed(object sender, SelectionChangedEventArgs e)
+        /// <summary>
+        /// Shows which way the camera is looking, as a bearing and path in the same terms as the star list.
+        /// Runs every frame but only changes the text when the camera has turned.
+        /// </summary>
+        private void UpdateViewDirection(object? sender, EventArgs e)
         {
-            // Raised while the window is still being built, before the current star exists.
-            if (currentStar == null) return;
+            Vector3D look = camera.LookDirection;
+            if (look == lastShownLook) return;
 
-            RefreshLocalStars();
+            lastShownLook = look;
+            ViewText.Text = $"VIEW BRG: {StarNavigator.FormatBearing(StarNavigator.BearingDegrees(look))}° | PTH: {StarNavigator.FormatPath(StarNavigator.PathDegrees(look))}°";
         }
 
-        private void LocalStarsList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private void NeighbourList_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (LocalStarsList.SelectedItem is not LocalStar selected || isFlying) return;
+            if (sender is not ListBox list || list.SelectedItem is not LocalStar selected || isFlying) return;
 
             FlyToStar(selected.Star);
         }
 
         /// <summary>
-        /// Flies the camera to a star. The list is rebuilt for the new star once the flight has finished.
+        /// Flies the camera to a star. The panel is rebuilt for the new star once the flight has finished.
         /// </summary>
         private void FlyToStar(Star target)
         {
@@ -103,7 +127,7 @@ namespace _3DstarChart
                 currentStar = target;
                 isFlying = false;
                 FlightStatusText.Text = $"Arrived at {target.Name}";
-                RefreshLocalStars();
+                RefreshInformation();
             };
             arrival.Start();
         }

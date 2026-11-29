@@ -7,11 +7,59 @@
         xmlns:helix="clr-namespace:HelixToolkit.Wpf;assembly=HelixToolkit.Wpf"
         mc:Ignorable="d"
         Title="Star Chart" Height="1024" Width="1280" Background="Black">
+    <Window.Resources>
+        <!-- One neighbour card: name and direction on the left, distance on the right. -->
+        <DataTemplate x:Key="NeighbourCard">
+            <Border BorderBrush="Cyan" BorderThickness="1" Background="#F2000000" Padding="8,5">
+                <Grid>
+                    <StackPanel HorizontalAlignment="Left">
+                        <TextBlock Text="{Binding Star.Name}" Foreground="Cyan" FontFamily="Consolas" FontSize="13" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding DirectionText}" Foreground="Cyan" FontFamily="Consolas" FontSize="10"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding DistanceText}" Foreground="Cyan" FontFamily="Consolas" FontSize="14"
+                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <!-- Card rows: no default list highlight, a faint cyan wash when hovered or selected. -->
+        <Style x:Key="CardRow" TargetType="ListBoxItem">
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Wash" Background="Transparent">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Wash" Property="Background" Value="#3300FFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Wash" Property="Background" Value="#5500FFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CardList" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ItemTemplate" Value="{StaticResource NeighbourCard}"/>
+            <Setter Property="ItemContainerStyle" Value="{StaticResource CardRow}"/>
+        </Style>
+    </Window.Resources>
+
     <Grid>
-        <!-- Local LLM output, fixed: helix: prefix, lights inside a ModelVisual3D, PerspectiveCamera. -->
+        <!-- Viewport. The camera starts 30 parsecs from the Sun looking along +Y with Z up (north up). -->
         <helix:HelixViewport3D x:Name="MainViewport" Background="Black" ZoomExtentsWhenLoaded="False" ShowCoordinateSystem="True">
             <helix:HelixViewport3D.Camera>
-                <PerspectiveCamera Position="0,0,30" LookDirection="0,0,-30" UpDirection="0,1,0"/>
+                <PerspectiveCamera Position="0,-30,0" LookDirection="0,30,0" UpDirection="0,0,1"/>
             </helix:HelixViewport3D.Camera>
             <ModelVisual3D>
                 <ModelVisual3D.Content>
@@ -32,25 +80,31 @@
                        Text="W/S zoom  A/D pan  Q/E down/up&#10;Arrows look  Shift = faster  Home = reset"/>
         </StackPanel>
 
-        <!-- Local stars: nearest stars to the one we are at. Click a row to fly there. -->
-        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" Width="440" Padding="10"
-                BorderBrush="Cyan" BorderThickness="2" Background="#80000000">
-            <StackPanel>
-                <TextBlock Text="CURRENT STAR" FontSize="11" Foreground="DarkCyan" FontFamily="Consolas" FontWeight="Bold"/>
-                <TextBlock x:Name="CurrentStarText" Text="Sol" FontSize="22" Foreground="White" FontFamily="Consolas" FontWeight="Bold" Margin="0,2,0,6"/>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                    <TextBlock Text="LOCAL STARS (nearest" FontSize="12" Foreground="Cyan" FontFamily="Consolas" FontWeight="Bold" VerticalAlignment="Center"/>
-                    <ComboBox x:Name="LocalCountComboBox" Width="48" Margin="6,0,6,0" SelectedIndex="0" SelectionChanged="LocalCount_Changed">
-                        <ComboBoxItem Content="5"/>
-                        <ComboBoxItem Content="10"/>
-                    </ComboBox>
-                    <TextBlock Text=")" FontSize="12" Foreground="Cyan" FontFamily="Consolas" FontWeight="Bold" VerticalAlignment="Center"/>
+        <!-- Information panel: where we are, then the closest stars. Click a card to fly there. -->
+        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Margin="20" Width="290">
+            <Border BorderBrush="Cyan" BorderThickness="2" Background="#F2000000" Padding="12" Margin="0,0,0,10">
+                <StackPanel>
+                    <TextBlock Text="CURRENT SYSTEM" FontSize="11" Foreground="DarkCyan" FontFamily="Consolas" FontWeight="Bold"/>
+                    <TextBlock x:Name="CurrentStarText" FontSize="22" Foreground="White" FontFamily="Consolas" FontWeight="Bold" Margin="0,2,0,6"/>
+                    <Border BorderBrush="DarkCyan" BorderThickness="0,0,0,1" Margin="0,0,0,8"/>
+                    <TextBlock x:Name="ClassText" FontSize="12" Foreground="Cyan" FontFamily="Consolas" Margin="0,1,0,1"/>
+                    <TextBlock x:Name="ConstellationText" FontSize="11" Foreground="MediumSpringGreen" FontFamily="Consolas" FontWeight="Bold" Margin="0,1,0,1"/>
+                    <TextBlock x:Name="CoordsText" FontSize="11" Foreground="Yellow" FontFamily="Consolas" Margin="0,1,0,1"/>
+                    <TextBlock x:Name="CatalogText" FontSize="11" Foreground="LightGray" FontFamily="Consolas" Margin="0,1,0,0"/>
+                    <Border BorderBrush="DarkCyan" BorderThickness="0,0,0,1" Margin="0,4,0,4"/>
+                    <TextBlock x:Name="ViewText" FontSize="11" Foreground="Cyan" FontFamily="Consolas" FontWeight="Bold" Margin="0,4,0,1"/>
                 </StackPanel>
-                <ListBox x:Name="LocalStarsList" DisplayMemberPath="DisplayText" Background="Transparent" BorderThickness="0"
-                         Foreground="Cyan" FontFamily="Consolas" FontSize="12" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="LocalStarsList_SelectionChanged"
-                         AutomationProperties.AutomationId="LocalStarsList"/>
-                <TextBlock x:Name="FlightStatusText" Foreground="Yellow" FontFamily="Consolas" FontSize="11" Margin="0,6,0,0"/>
-            </StackPanel>
-        </Border>
+            </Border>
+
+            <TextBlock Text="CLOSEST NEIGHBOURS:" Background="Black" FontSize="12" Foreground="Cyan" FontFamily="Consolas" FontWeight="Bold" Margin="4,0,0,6"/>
+            <ListBox x:Name="ClosestList" Style="{StaticResource CardList}" SelectionChanged="NeighbourList_SelectionChanged"
+                     AutomationProperties.AutomationId="ClosestList"/>
+
+            <TextBlock Text="DEEP RANGE SCAN:" Background="Black" FontSize="11" Foreground="DarkCyan" FontFamily="Consolas" FontWeight="Bold" Margin="4,4,0,6"/>
+            <ListBox x:Name="DeepRangeList" Style="{StaticResource CardList}" SelectionChanged="NeighbourList_SelectionChanged"
+                     AutomationProperties.AutomationId="DeepRangeList"/>
+
+            <TextBlock x:Name="FlightStatusText" Foreground="Yellow" FontFamily="Consolas" FontSize="11" Margin="4,2,0,0"/>
+        </StackPanel>
     </Grid>
 </Window>
