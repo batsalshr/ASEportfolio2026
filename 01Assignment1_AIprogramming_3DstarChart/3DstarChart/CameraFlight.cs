@@ -10,7 +10,7 @@ namespace _3DstarChart
     public static class CameraFlight
     {
         /// <summary>How far in front of the star the camera stops, in parsecs.</summary>
-        public const double StopDistance = 2.0;
+        public const double StopDistance = 0.5;
 
         /// <summary>
         /// Smoothly moves the camera so it ends <see cref="StopDistance"/> units in front of the star,

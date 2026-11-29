@@ -31,5 +31,26 @@
             <TextBlock Foreground="DarkCyan" Margin="0,8,0,0" FontSize="11"
                        Text="W/S zoom  A/D pan  Q/E down/up&#10;Arrows look  Shift = faster  Home = reset"/>
         </StackPanel>
+
+        <!-- Local stars: nearest stars to the one we are at. Click a row to fly there. -->
+        <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" Width="440" Padding="10"
+                BorderBrush="Cyan" BorderThickness="2" Background="#80000000">
+            <StackPanel>
+                <TextBlock Text="CURRENT STAR" FontSize="11" Foreground="DarkCyan" FontFamily="Consolas" FontWeight="Bold"/>
+                <TextBlock x:Name="CurrentStarText" Text="Sol" FontSize="22" Foreground="White" FontFamily="Consolas" FontWeight="Bold" Margin="0,2,0,6"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <TextBlock Text="LOCAL STARS (nearest" FontSize="12" Foreground="Cyan" FontFamily="Consolas" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <ComboBox x:Name="LocalCountComboBox" Width="48" Margin="6,0,6,0" SelectedIndex="0" SelectionChanged="LocalCount_Changed">
+                        <ComboBoxItem Content="5"/>
+                        <ComboBoxItem Content="10"/>
+                    </ComboBox>
+                    <TextBlock Text=")" FontSize="12" Foreground="Cyan" FontFamily="Consolas" FontWeight="Bold" VerticalAlignment="Center"/>
+                </StackPanel>
+                <ListBox x:Name="LocalStarsList" DisplayMemberPath="DisplayText" Background="Transparent" BorderThickness="0"
+                         Foreground="Cyan" FontFamily="Consolas" FontSize="12" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="LocalStarsList_SelectionChanged"
+                         AutomationProperties.AutomationId="LocalStarsList"/>
+                <TextBlock x:Name="FlightStatusText" Foreground="Yellow" FontFamily="Consolas" FontSize="11" Margin="0,6,0,0"/>
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

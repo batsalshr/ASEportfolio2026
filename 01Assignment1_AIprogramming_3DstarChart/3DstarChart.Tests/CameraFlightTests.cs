@@ -30,7 +30,7 @@ namespace _3DstarChart.Tests
         }
 
         [Fact]
-        public void FlyTo_WithZeroSeconds_EndsTwoUnitsInFrontOfTheStar()
+        public void FlyTo_WithZeroSeconds_EndsStopDistanceInFrontOfTheStar()
         {
             RunOnStaThread(() =>
             {
@@ -42,7 +42,7 @@ namespace _3DstarChart.Tests
                 var camera = (PerspectiveCamera)viewport.Camera;
                 Assert.Equal(10, camera.Position.X, 6);
                 Assert.Equal(5, camera.Position.Y, 6);
-                Assert.Equal(-18, camera.Position.Z, 6);   // 2 units before the star on the z axis
+                Assert.Equal(-20 + CameraFlight.StopDistance, camera.Position.Z, 6);   // StopDistance before the star on the z axis
             });
         }
 
