@@ -15,6 +15,8 @@ namespace _3DstarChart
         private readonly StarChartRenderer renderer;
         private readonly CameraController cameraController;
 
+        private readonly DustRenderer dustRenderer;
+
         private Star currentStar;
         private bool isFlying = false;
 
@@ -29,6 +31,10 @@ namespace _3DstarChart
 
             cameraController = new CameraController((PerspectiveCamera)MainViewport.Camera!);
             KeyDown += MainWindow_KeyDown;
+
+            // Dust specks around the camera: 1000 specks in a 20 parsec cube.
+            dustRenderer = new DustRenderer(MainViewport, new DustField(1000, 20, new Random()));
+            Closed += (sender, e) => dustRenderer.Stop();
 
             // We start at Sol (id 0), the first star in the file.
             currentStar = starChart.GetStars().First(s => s.Id == 0);
